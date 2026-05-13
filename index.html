@@ -1,572 +1,626 @@
-import React, { useState, useMemo } from 'react';
-import { 
-  Search, Menu, X, Home, Book, FileText, Settings, ShieldAlert, 
-  MessageSquare, Phone, ChevronRight, ThumbsUp, ThumbsDown, AlertCircle, 
-  Info, CheckCircle, PlayCircle
-} from 'lucide-react';
-
-// --- SNIPPETS (Global Content Blocks - Structural Element #6) ---
-const Callout = ({ type = 'info', title, children }) => {
-  const styles = {
-    info: 'bg-blue-50 border-blue-500 text-blue-800',
-    warning: 'bg-yellow-50 border-yellow-500 text-yellow-800',
-    danger: 'bg-red-50 border-red-500 text-red-800',
-    success: 'bg-green-50 border-green-500 text-green-800',
-  };
-  const icons = {
-    info: <Info className="w-5 h-5 text-blue-500 mt-0.5 mr-2 flex-shrink-0" />,
-    warning: <AlertCircle className="w-5 h-5 text-yellow-500 mt-0.5 mr-2 flex-shrink-0" />,
-    danger: <ShieldAlert className="w-5 h-5 text-red-500 mt-0.5 mr-2 flex-shrink-0" />,
-    success: <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
-  };
-
-  return (
-    <div className={`p-4 my-4 border-l-4 rounded-r-md flex ${styles[type]}`}>
-      {icons[type]}
-      <div>
-        {title && <h4 className="font-bold mb-1">{title}</h4>}
-        <div className="text-sm">{children}</div>
-      </div>
-    </div>
-  );
-};
-
-const Accordion = ({ title, children }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  return (
-    <div className="border border-gray-200 rounded-md mb-2 overflow-hidden">
-      <button 
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-3 bg-gray-50 flex justify-between items-center hover:bg-gray-100 transition-colors font-semibold text-left text-blue-900"
-      >
-        {title}
-        <ChevronRight className={`w-5 h-5 transform transition-transform ${isOpen ? 'rotate-90' : ''}`} />
-      </button>
-      {isOpen && <div className="p-4 bg-white border-t border-gray-200 text-sm">{children}</div>}
-    </div>
-  );
-};
-
-const FeedbackLoop = () => {
-  const [submitted, setSubmitted] = useState(false);
-  if (submitted) return <div className="mt-8 p-4 bg-green-50 text-green-800 rounded-md text-center font-medium">Thank you for your feedback!</div>;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amart Knowledge Base</title>
   
-  return (
-    <div className="mt-12 pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between">
-      <p className="text-gray-600 font-medium mb-4 sm:mb-0">Was this article helpful?</p>
-      <div className="flex gap-4">
-        <button onClick={() => setSubmitted(true)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-md hover:bg-blue-50 hover:text-blue-700 transition-colors">
-          <ThumbsUp className="w-4 h-4" /> Yes
-        </button>
-        <button onClick={() => setSubmitted(true)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-md hover:bg-red-50 hover:text-red-700 transition-colors">
-          <ThumbsDown className="w-4 h-4" /> No
-        </button>
-      </div>
-    </div>
-  );
-};
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel for in-browser JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tailwind Configuration for Amart Brand Colors -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            amart: {
+              blue: '#002f5d', // Based on Amart's dark blue
+              red: '#e31837',  // Based on Amart's signature red
+              lightBlue: '#f0f5fa',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans">
+  <div id="root"></div>
 
-// --- DATA: KNOWLEDGE BASE CONTENT ---
-const categories = ['Products', 'Warranty & Claims', 'Processes & Reports', 'Systems & Tech', 'Communication & Templates'];
+  <script type="text/babel">
+    const { useState, useMemo } = React;
 
-const kbData = [
-  {
-    id: 'sofa-vs-click-clack',
-    category: 'Products',
-    title: 'What is A Sofa Bed vs A Click Clack',
-    keywords: 'futon mattress mechanism fold sleep cushion',
-    content: (
-      <>
-        <p className="mb-4">This guide outlines the critical differences between a standard sofa bed and a click clack or futon, primarily for use during the warranty and claims process.</p>
-        
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Comparison Overview</h3>
-        <div className="overflow-x-auto mb-6">
-          <table className="min-w-full text-sm text-left border border-gray-200">
-            <thead className="bg-blue-900 text-white">
-              <tr><th className="p-3 border">Feature</th><th className="p-3 border">Sofa Bed</th><th className="p-3 border">Click Clack / Futon</th></tr>
-            </thead>
-            <tbody>
-              <tr className="border-b"><td className="p-3 border font-semibold bg-gray-50">Appearance</td><td className="p-3 border">Looks like a normal sofa with removable seat cushions.</td><td className="p-3 border">Can look like a standard sofa but does not have removable cushions.</td></tr>
-              <tr className="border-b"><td className="p-3 border font-semibold bg-gray-50">Mechanism</td><td className="p-3 border">Internal fold-out mechanism.</td><td className="p-3 border">Backrest lays down via an internal release latch system.</td></tr>
-              <tr className="border-b"><td className="p-3 border font-semibold bg-gray-50">Sleeping Surface</td><td className="p-3 border">A thin innerspring mattress.</td><td className="p-3 border">The existing foam on the frame; no removable parts.</td></tr>
-              <tr className="border-b"><td className="p-3 border font-semibold bg-gray-50">Storage</td><td className="p-3 border">Bed folds completely out of sight.</td><td className="p-3 border">No fold-out or removable parts.</td></tr>
-              <tr className="border-b"><td className="p-3 border font-semibold bg-gray-50">Available Sizes</td><td className="p-3 border">2.5 or 3 seaters, corner, chaise sizes.</td><td className="p-3 border">Only available in 2.5 or 3 seater sizes.</td></tr>
-              <tr><td className="p-3 border font-semibold bg-gray-50">Price Point</td><td className="p-3 border">$1,000 and up.</td><td className="p-3 border">$200 – $600.</td></tr>
-            </tbody>
-          </table>
-        </div>
+    // --- ICON COMPONENTS ---
+    // Replaced lucide-react imports with inline SVGs for zero-dependency standalone HTML
+    const Icon = ({ children, className = "w-5 h-5" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        {children}
+      </svg>
+    );
+    const Search = ({className}) => <Icon className={className}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></Icon>;
+    const Menu = ({className}) => <Icon className={className}><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></Icon>;
+    const X = ({className}) => <Icon className={className}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></Icon>;
+    const Home = ({className}) => <Icon className={className}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></Icon>;
+    const Book = ({className}) => <Icon className={className}><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></Icon>;
+    const ChevronRight = ({className}) => <Icon className={className}><polyline points="9 18 15 12 9 6"/></Icon>;
+    const ThumbsUp = ({className}) => <Icon className={className}><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></Icon>;
+    const ThumbsDown = ({className}) => <Icon className={className}><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></Icon>;
+    const AlertCircle = ({className}) => <Icon className={className}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></Icon>;
+    const InfoSVG = ({className}) => <Icon className={className}><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></Icon>;
+    const CheckCircle = ({className}) => <Icon className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></Icon>;
+    const ShieldAlert = ({className}) => <Icon className={className}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></Icon>;
+    const PlayCircle = ({className}) => <Icon className={className}><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></Icon>;
 
-        <Callout type="danger" title="Service Policy Warning">
-          <strong>Technician Policy:</strong> Technicians are <strong>NOT</strong> sent to service Click Clacks or Futons. It is not cost-effective due to the low price point. In 9/10 cases, a technician is unable to fix the issues these units develop. Even if the title says "Sofa bed", if it functions as a Click Clack, the "No Technician" rule applies.
-        </Callout>
+    // --- SNIPPETS (Global Content Blocks - Structural Element #6) ---
+    const Callout = ({ type = 'info', title, children }) => {
+      const styles = {
+        info: 'bg-blue-50 border-blue-500 text-blue-800',
+        warning: 'bg-yellow-50 border-yellow-500 text-yellow-800',
+        danger: 'bg-red-50 border-red-500 text-red-800',
+        success: 'bg-green-50 border-green-500 text-green-800',
+      };
+      const icons = {
+        info: <InfoSVG className="w-5 h-5 text-blue-500 mt-0.5 mr-2 flex-shrink-0" />,
+        warning: <AlertCircle className="w-5 h-5 text-yellow-500 mt-0.5 mr-2 flex-shrink-0" />,
+        danger: <ShieldAlert className="w-5 h-5 text-red-500 mt-0.5 mr-2 flex-shrink-0" />,
+        success: <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
+      };
 
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Identification Checklist</h3>
-        <Accordion title="Step 1: Physical Characteristics">
-          <ul className="list-disc pl-5 space-y-2">
-            <li><strong>Seat cushions:</strong> Are they removable? (Yes = Sofa Bed)</li>
-            <li><strong>Size:</strong> Is it a large corner/chaise? (Yes = Sofa Bed. Click Clacks are only 2.5 or 3 seaters).</li>
-          </ul>
-        </Accordion>
-        <Accordion title="Step 2: Sleeping Mechanism">
-          <ul className="list-disc pl-5 space-y-2">
-            <li><strong>Mattress:</strong> Separate thin innerspring mattress? (Yes = Sofa Bed)</li>
-            <li><strong>Backrest:</strong> Does it fold down via a latch? (Yes = Click Clack)</li>
-          </ul>
-        </Accordion>
-        <Accordion title="Step 3: Decision Logic">
-          <ul className="list-disc pl-5 space-y-2">
-            <li><strong>If Sofa Bed:</strong> Proceed with standard warranty process (tech dispatch allowed).</li>
-            <li><strong>If Click Clack:</strong> Do NOT send a technician. Inform customer of resolution policy.</li>
-          </ul>
-        </Accordion>
-      </>
-    )
-  },
-  {
-    id: 'diy-levelling',
-    category: 'Products',
-    title: 'DIY Levelling Dining Chairs',
-    keywords: 'wobbly uneven floor legs fix repair',
-    content: (
-      <>
-        <div className="bg-gray-100 p-4 rounded-md mb-6">
-          <h4 className="font-bold text-gray-800">Procedural Template</h4>
-          <p className="text-sm mt-1"><strong>Objective:</strong> Level a dining chair that appears uneven after assembly.</p>
-          <p className="text-sm"><strong>Expected Result:</strong> A stable, wobble-free dining chair.</p>
-        </div>
-
-        <Callout type="info" title="Core Principles">
-          Although legs may appear different sizes, they are manufactured exactly the same. Leveling issues are almost always caused by assembly or uneven floors.
-        </Callout>
-
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Adjustment Steps</h3>
-        
-        <div className="pl-4 border-l-4 border-blue-900 space-y-6">
+      return (
+        <div className={`p-4 my-4 border-l-4 rounded-r-md flex ${styles[type]}`}>
+          {icons[type]}
           <div>
-            <h4 className="font-bold text-lg">Step 1: Align the Seat Pad</h4>
-            <p className="text-gray-700 mt-1">Ensure the seat is correctly positioned against the chair back.</p>
-            <ul className="list-disc pl-5 mt-2 text-sm text-gray-600">
-              <li>Inspect the area where the seat pad attaches to the backrest.</li>
-              <li>The seat must sit perfectly flush against the back.</li>
-              <li>If one side is higher, it will make the front legs appear different sizes.</li>
+            {title && <h4 className="font-bold mb-1">{title}</h4>}
+            <div className="text-sm">{children}</div>
+          </div>
+        </div>
+      );
+    };
+
+    const Accordion = ({ title, children }) => {
+      const [isOpen, setIsOpen] = useState(false);
+      return (
+        <div className="border border-gray-200 rounded-md mb-2 overflow-hidden">
+          <button 
+            onClick={() => setIsOpen(!isOpen)}
+            className="w-full px-4 py-3 bg-gray-50 flex justify-between items-center hover:bg-gray-100 transition-colors font-semibold text-left text-amart-blue"
+          >
+            {title}
+            <ChevronRight className={`w-5 h-5 transform transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+          </button>
+          {isOpen && <div className="p-4 bg-white border-t border-gray-200 text-sm">{children}</div>}
+        </div>
+      );
+    };
+
+    const FeedbackLoop = () => {
+      const [submitted, setSubmitted] = useState(false);
+      if (submitted) return <div className="mt-8 p-4 bg-green-50 text-green-800 rounded-md text-center font-medium">Thank you for your feedback!</div>;
+      
+      return (
+        <div className="mt-12 pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between">
+          <p className="text-gray-600 font-medium mb-4 sm:mb-0">Was this article helpful?</p>
+          <div className="flex gap-4">
+            <button onClick={() => setSubmitted(true)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-md hover:bg-blue-50 hover:text-blue-700 transition-colors">
+              <ThumbsUp className="w-4 h-4" /> Yes
+            </button>
+            <button onClick={() => setSubmitted(true)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-md hover:bg-red-50 hover:text-red-700 transition-colors">
+              <ThumbsDown className="w-4 h-4" /> No
+            </button>
+          </div>
+        </div>
+      );
+    };
+
+    // --- DATA: KNOWLEDGE BASE CONTENT ---
+    const categories = ['Products', 'Warranty & Claims', 'Processes & Reports', 'Systems & Tech', 'Communication & Templates'];
+
+    const kbData = [
+      {
+        id: 'sofa-vs-click-clack',
+        category: 'Products',
+        title: 'What is A Sofa Bed vs A Click Clack',
+        keywords: 'futon mattress mechanism fold sleep cushion',
+        content: (
+          <React.Fragment>
+            <p className="mb-4">This guide outlines the critical differences between a standard sofa bed and a click clack or futon, primarily for use during the warranty and claims process.</p>
+            
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Comparison Overview</h3>
+            <div className="overflow-x-auto mb-6">
+              <table className="min-w-full text-sm text-left border border-gray-200">
+                <thead className="bg-amart-blue text-white">
+                  <tr><th className="p-3 border">Feature</th><th className="p-3 border">Sofa Bed</th><th className="p-3 border">Click Clack / Futon</th></tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b"><td className="p-3 border font-semibold bg-gray-50">Appearance</td><td className="p-3 border">Looks like a normal sofa with removable seat cushions.</td><td className="p-3 border">Can look like a standard sofa but does not have removable cushions.</td></tr>
+                  <tr className="border-b"><td className="p-3 border font-semibold bg-gray-50">Mechanism</td><td className="p-3 border">Internal fold-out mechanism.</td><td className="p-3 border">Backrest lays down via an internal release latch system.</td></tr>
+                  <tr className="border-b"><td className="p-3 border font-semibold bg-gray-50">Sleeping Surface</td><td className="p-3 border">A thin innerspring mattress.</td><td className="p-3 border">The existing foam on the frame; no removable parts.</td></tr>
+                  <tr className="border-b"><td className="p-3 border font-semibold bg-gray-50">Storage</td><td className="p-3 border">Bed folds completely out of sight.</td><td className="p-3 border">No fold-out or removable parts.</td></tr>
+                  <tr className="border-b"><td className="p-3 border font-semibold bg-gray-50">Available Sizes</td><td className="p-3 border">2.5 or 3 seaters, corner, chaise sizes.</td><td className="p-3 border">Only available in 2.5 or 3 seater sizes.</td></tr>
+                  <tr><td className="p-3 border font-semibold bg-gray-50">Price Point</td><td className="p-3 border">$1,000 and up.</td><td className="p-3 border">$200 – $600.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <Callout type="danger" title="Service Policy Warning">
+              <strong>Technician Policy:</strong> Technicians are <strong>NOT</strong> sent to service Click Clacks or Futons. It is not cost-effective due to the low price point. In 9/10 cases, a technician is unable to fix the issues these units develop. Even if the title says "Sofa bed", if it functions as a Click Clack, the "No Technician" rule applies.
+            </Callout>
+
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Identification Checklist</h3>
+            <Accordion title="Step 1: Physical Characteristics">
+              <ul className="list-disc pl-5 space-y-2">
+                <li><strong>Seat cushions:</strong> Are they removable? (Yes = Sofa Bed)</li>
+                <li><strong>Size:</strong> Is it a large corner/chaise? (Yes = Sofa Bed. Click Clacks are only 2.5 or 3 seaters).</li>
+              </ul>
+            </Accordion>
+            <Accordion title="Step 2: Sleeping Mechanism">
+              <ul className="list-disc pl-5 space-y-2">
+                <li><strong>Mattress:</strong> Separate thin innerspring mattress? (Yes = Sofa Bed)</li>
+                <li><strong>Backrest:</strong> Does it fold down via a latch? (Yes = Click Clack)</li>
+              </ul>
+            </Accordion>
+            <Accordion title="Step 3: Decision Logic">
+              <ul className="list-disc pl-5 space-y-2">
+                <li><strong>If Sofa Bed:</strong> Proceed with standard warranty process (tech dispatch allowed).</li>
+                <li><strong>If Click Clack:</strong> Do NOT send a technician. Inform customer of resolution policy.</li>
+              </ul>
+            </Accordion>
+          </React.Fragment>
+        )
+      },
+      {
+        id: 'diy-levelling',
+        category: 'Products',
+        title: 'DIY Levelling Dining Chairs',
+        keywords: 'wobbly uneven floor legs fix repair',
+        content: (
+          <React.Fragment>
+            <div className="bg-gray-100 p-4 rounded-md mb-6">
+              <h4 className="font-bold text-gray-800">Procedural Template</h4>
+              <p className="text-sm mt-1"><strong>Objective:</strong> Level a dining chair that appears uneven after assembly.</p>
+              <p className="text-sm"><strong>Expected Result:</strong> A stable, wobble-free dining chair.</p>
+            </div>
+
+            <Callout type="info" title="Core Principles">
+              Although legs may appear different sizes, they are manufactured exactly the same. Levelling issues are almost always caused by assembly or uneven floors.
+            </Callout>
+
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Adjustment Steps</h3>
+            
+            <div className="pl-4 border-l-4 border-amart-blue space-y-6">
+              <div>
+                <h4 className="font-bold text-lg">Step 1: Align the Seat Pad</h4>
+                <p className="text-gray-700 mt-1">Ensure the seat is correctly positioned against the chair back.</p>
+                <ul className="list-disc pl-5 mt-2 text-sm text-gray-600">
+                  <li>Inspect the area where the seat pad attaches to the backrest.</li>
+                  <li>The seat must sit perfectly flush against the back.</li>
+                  <li>If one side is higher, it will make the front legs appear different sizes.</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-bold text-lg">Step 2: Adjust the Front Legs</h4>
+                <p className="text-gray-700 mt-1">If still wobbly after squaring the seat pad, adjust front leg height.</p>
+                <ul className="list-disc pl-5 mt-2 text-sm text-gray-600">
+                  <li><strong>Loosen:</strong> Locate front leg bolts and loosen them slightly (Do NOT remove entirely).</li>
+                  <li><strong>Slide:</strong> Physically move the legs up or down within the bracket to lengthen/shorten them.</li>
+                  <li><strong>Secure:</strong> Once level, retighten the bolts to lock in place.</li>
+                </ul>
+              </div>
+            </div>
+          </React.Fragment>
+        )
+      },
+      {
+        id: 'as-is-mto',
+        category: 'Products',
+        title: 'As Is & MTO Identification',
+        keywords: 'floor stock orange pink blue colour status',
+        content: (
+          <React.Fragment>
+            <p className="mb-4">Procedures for identifying "AS IS" items, particularly Made-to-Order (MTO) colourings during warranty claims.</p>
+            
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Identifying "AS IS" Items</h3>
+            <ul className="list-disc pl-5 space-y-2 mb-6">
+              <li><strong>Warranty Duration:</strong> A warranty of 2 years or less strongly indicates "AS IS" or "OE".</li>
+              <li><strong>System Labels:</strong> The system will explicitly state "AS IS" next to the warranty timeframe.</li>
             </ul>
-          </div>
-          <div>
-            <h4 className="font-bold text-lg">Step 2: Adjust the Front Legs</h4>
-            <p className="text-gray-700 mt-1">If still wobbly after squaring the seat pad, adjust front leg height.</p>
-            <ul className="list-disc pl-5 mt-2 text-sm text-gray-600">
-              <li><strong>Loosen:</strong> Locate front leg bolts and loosen them slightly (Do NOT remove entirely).</li>
-              <li><strong>Slide:</strong> Physically move the legs up or down within the bracket to lengthen/shorten them.</li>
-              <li><strong>Secure:</strong> Once level, retighten the bolts to lock in place.</li>
+
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Visual System Colour Guide</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div className="p-4 border rounded-md border-pink-300 bg-pink-50">
+                <h4 className="font-bold text-pink-800">Standard AS IS</h4>
+                <p className="text-sm mt-1">Pink highlight. 2 years or less warranty.</p>
+              </div>
+              <div className="p-4 border rounded-md border-blue-300 bg-blue-50">
+                <h4 className="font-bold text-blue-800">MTO (Made-to-Order)</h4>
+                <p className="text-sm mt-1">Light Blue background. <em>Pink highlight is hidden.</em> Check notes!</p>
+              </div>
+              <div className="p-4 border rounded-md border-orange-300 bg-orange-50">
+                <h4 className="font-bold text-orange-800">OE (Original Equipment)</h4>
+                <p className="text-sm mt-1">Orange screen. Immediately ruled out as AS IS.</p>
+              </div>
+            </div>
+
+            <Callout type="warning" title="Escalation Procedure">
+              If system notes are insufficient to determine pre-existing damage, email the store of purchase with photos, Order ID, and a detailed description of the claim, requesting they advise on the condition at the point of sale.
+            </Callout>
+          </React.Fragment>
+        )
+      },
+      {
+        id: 'smart-care-guide',
+        category: 'Warranty & Claims',
+        title: 'Smart Care Protection Plans',
+        keywords: 'fabric leather mattress accidental damage spill stain clean 1 2 3',
+        content: (
+          <React.Fragment>
+            <p className="mb-4">SmartCare is an accidental damage protection plan that must be purchased at the time of sale. Below is the comprehensive guide to the Smart Care 1, 2, and 3 policies.</p>
+
+            <h3 className="text-xl font-bold mt-8 mb-3 text-amart-blue border-b pb-2">Smart Care 1: Fabric Protection Plan</h3>
+            <p className="text-sm mb-4">Covers specific accidental stains and damages. All claims must be reported within <strong>5 days</strong> of the occurrence.</p>
+            
+            <Accordion title="Coverage Overview (Accidental Stains & Damage)">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                <div>
+                  <h4 className="font-bold text-green-700 flex items-center mb-2"><CheckCircle className="w-4 h-4 mr-2"/> Accidental Stains</h4>
+                  <ul className="text-sm space-y-1 list-disc pl-4 text-gray-700">
+                    <li><strong>Food & Drink:</strong> All food and beverage spills.</li>
+                    <li><strong>Household:</strong> Paint, gum, crayons, soaps, adhesives.</li>
+                    <li><strong>Cosmetics:</strong> Nail polish, acetone, lipstick, creams, hair dye, fake tan.</li>
+                    <li><strong>Biological:</strong> Blood and bodily fluids.</li>
+                    <li><strong>Chemicals:</strong> Corrosive chemicals and acids.</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-bold text-green-700 flex items-center mb-2"><CheckCircle className="w-4 h-4 mr-2"/> Accidental Damage</h4>
+                  <ul className="text-sm space-y-1 list-disc pl-4 text-gray-700">
+                    <li><strong>Physical:</strong> Rips, cuts, and tears.</li>
+                    <li><strong>Heat:</strong> Cigarette burns.</li>
+                    <li><strong>Surface:</strong> Scuffs, grazing, pulled stitching (non-manufacturing).</li>
+                    <li><strong>Pets:</strong> Damage caused specifically by pet bodily fluids.</li>
+                  </ul>
+                </div>
+              </div>
+            </Accordion>
+
+            <Accordion title="Exclusions (What is NOT covered)">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                <div>
+                  <h4 className="font-bold text-red-700 flex items-center mb-2"><X className="w-4 h-4 mr-2"/> Wear & Tear / Accumulation</h4>
+                  <ul className="text-sm space-y-1 list-disc pl-4 text-gray-700">
+                    <li>Multiple or accumulated stains/damages.</li>
+                    <li>Fading (including sunlight), pilling, creasing, or "puddling".</li>
+                    <li>Gradual build-up of mould, grime, or dirt.</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-bold text-red-700 flex items-center mb-2"><X className="w-4 h-4 mr-2"/> Specific Exclusions</h4>
+                  <ul className="text-sm space-y-1 list-disc pl-4 text-gray-700">
+                    <li><strong>Pets:</strong> "Jaws and claws" (chewing/scratching) or wildlife/insects.</li>
+                    <li><strong>Fluids & Odours:</strong> Sweat, body hair/oils, dye transfer, offensive odours.</li>
+                    <li><strong>Hardware:</strong> Loss of buttons, zippers, frames, internal filling.</li>
+                    <li><strong>External:</strong> Transportation damage, contractors, vandalism, neglect, Acts of God.</li>
+                  </ul>
+                </div>
+              </div>
+            </Accordion>
+
+            <Accordion title="Claim Requirements & Conditions">
+               <ul className="text-sm space-y-2 list-disc pl-5 text-gray-700 mt-2">
+                 <li><strong>Reporting Window:</strong> Must be reported within 5 days.</li>
+                 <li><strong>Identification:</strong> Stains must be identifiable and consistent with the claim.</li>
+                 <li><strong>Cleanliness:</strong> If too dirty to repair, customer must pay for professional cleaning first.</li>
+                 <li><strong>Cleaning Marks:</strong> Watermarks from spot cleaning are not covered (indicates general soiling).</li>
+                 <li><strong>Care Products:</strong> Damage from failing to follow instructions or misuse of care products is excluded.</li>
+               </ul>
+            </Accordion>
+
+            <h3 className="text-xl font-bold mt-8 mb-3 text-amart-blue border-b pb-2">Smart Care 2: Product Overview & Care Kits</h3>
+            <p className="text-sm mb-4">Specialised cleaning, revitalizing, and protection solutions. Most include a multi-year accidental damage protection plan.</p>
+            
+            <div className="overflow-x-auto mb-6">
+              <table className="min-w-full text-sm text-left border border-gray-200">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="p-2 border">Product Kit</th>
+                    <th className="p-2 border">Protection</th>
+                    <th className="p-2 border">Primary Formula/Tech</th>
+                    <th className="p-2 border">Key Benefit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="p-2 border font-medium">Leather Care</td>
+                    <td className="p-2 border">5 Years</td>
+                    <td className="p-2 border">Citrus-based (No Silicones)</td>
+                    <td className="p-2 border">Preserves natural look; can double leather life.</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2 border font-medium">Fabric Care</td>
+                    <td className="p-2 border">5 Years</td>
+                    <td className="p-2 border">Citrus-based (No Silicones)</td>
+                    <td className="p-2 border">No chemical rings; Refresher Mist provides fresh scent.</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2 border font-medium">General Upholstery</td>
+                    <td className="p-2 border">5 Years</td>
+                    <td className="p-2 border">Citrus-based (No Silicones)</td>
+                    <td className="p-2 border">Deep cleaning; residue-free.</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2 border font-medium">Mattress Protector</td>
+                    <td className="p-2 border">10 Years</td>
+                    <td className="p-2 border">AVP Technology</td>
+                    <td className="p-2 border">Hypoallergenic, dust-proof, mite-proof, moisture-proof.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 className="text-xl font-bold mt-8 mb-3 text-amart-blue border-b pb-2">Smart Care 3: Claim Process & Limits</h3>
+            <p className="text-sm mb-4">Operational limits and service scopes for accidental damage claims.</p>
+
+            <Callout type="warning" title="Critical Reporting Window">
+              Claims <strong>must be filed within 5 days</strong> of the incident. Delayed claims may be rejected because stains can set and become permanent.
+            </Callout>
+
+            <ul className="list-disc pl-5 space-y-3 text-sm text-gray-800">
+              <li>
+                <strong>Financial Limit:</strong> Total claims cannot exceed the original purchase value of the item. 
+                <br/><span className="text-gray-600"><em>Example: If a customer has an $800 sofa and makes two successful claims totalling $600, they only have $200 of coverage remaining. Once the $800 limit is reached, the plan is exhausted.</em></span>
+              </li>
+              <li>
+                <strong>Service Scope:</strong> If approved, the SmartCare team cleans or repairs the <strong>specific damage only</strong>. They do not clean or reupholster the entire item.
+              </li>
+              <li>
+                <strong>Eligible Items:</strong> Dining chairs, sofas, click-clacks, and mattress protectors. Must be purchased at the time of sale.
+              </li>
             </ul>
-          </div>
-        </div>
-      </>
-    )
-  },
-  {
-    id: 'as-is-mto',
-    category: 'Products',
-    title: 'As Is & MTO Identification',
-    keywords: 'floor stock orange pink blue colour status',
-    content: (
-      <>
-        <p className="mb-4">Procedures for identifying "AS IS" items, particularly Made-to-Order (MTO) colourings during warranty claims.</p>
-        
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Identifying "AS IS" Items</h3>
-        <ul className="list-disc pl-5 space-y-2 mb-6">
-          <li><strong>Warranty Duration:</strong> A warranty of 2 years or less strongly indicates "AS IS" or "OE".</li>
-          <li><strong>System Labels:</strong> The system will explicitly state "AS IS" next to the warranty timeframe.</li>
-        </ul>
+          </React.Fragment>
+        )
+      },
+      {
+        id: 'reading-reports',
+        category: 'Processes & Reports',
+        title: 'Guide to Reading Technician Reports',
+        keywords: 'DTK reselection change over outcome decline lrg',
+        content: (
+          <React.Fragment>
+            <p className="mb-4">How to read, review, and process technician reports to determine the appropriate claim outcome.</p>
 
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Visual System Colour Guide</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div className="p-4 border rounded-md border-pink-300 bg-pink-50">
-            <h4 className="font-bold text-pink-800">Standard AS IS</h4>
-            <p className="text-sm mt-1">Pink highlight. 2 years or less warranty.</p>
-          </div>
-          <div className="p-4 border rounded-md border-blue-300 bg-blue-50">
-            <h4 className="font-bold text-blue-800">MTO (Made-to-Order)</h4>
-            <p className="text-sm mt-1">Light Blue background. <em>Pink highlight is hidden.</em> Check notes!</p>
-          </div>
-          <div className="p-4 border rounded-md border-orange-300 bg-orange-50">
-            <h4 className="font-bold text-orange-800">OE (Original Equipment)</h4>
-            <p className="text-sm mt-1">Orange screen. Immediately ruled out as AS IS.</p>
-          </div>
-        </div>
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">1. Verification Checklist</h3>
+            <p className="text-sm text-gray-600 mb-2">Before reviewing a claim, ensure the technician provided:</p>
+            <ul className="list-disc pl-5 space-y-1 mb-6 text-sm text-gray-800">
+              <li><strong>Full Photo & Close-ups:</strong> Entire item + specific damages.</li>
+              <li><strong>Description & Categorisation:</strong> Clear explanation, customer vs manufacturing fault.</li>
+              <li><strong>Repair Status:</strong> Quote provided or reason why it can't be fixed (Beyond Repair, Not Viable).</li>
+              <li><strong>LRG Discount:</strong> Ensure a 5% LRG discount has been applied to final quotes.</li>
+              <li><strong>Clean Test:</strong> Completed with photos if requested for leather sofas.</li>
+            </ul>
 
-        <Callout type="warning" title="Escalation Procedure">
-          If system notes are insufficient to determine pre-existing damage, email the store of purchase with photos, Order ID, and a detailed description of the claim, requesting they advise on the condition at the point of sale.
-        </Callout>
-      </>
-    )
-  },
-  {
-    id: 'smart-care-guide',
-    category: 'Warranty & Claims',
-    title: 'Smart Care Protection Plans',
-    keywords: 'fabric leather mattress accidental damage spill stain clean 1 2 3',
-    content: (
-      <>
-        <p className="mb-4">SmartCare is an accidental damage protection plan that must be purchased at the time of sale. Below is the comprehensive guide to the Smart Care 1, 2, and 3 policies.</p>
+            <Callout type="warning" title="Agent Override Rule">
+              While techs provide an opinion, agents must ensure findings align with our quality guarantee. Discrepancies going against a tech report require Team Leader (TL) approval and clear documentation.
+            </Callout>
 
-        <h3 className="text-xl font-bold mt-8 mb-3 text-blue-900 border-b pb-2">Smart Care 1: Fabric Protection Plan</h3>
-        <p className="text-sm mb-4">Covers specific accidental stains and damages. All claims must be reported within <strong>5 days</strong> of the occurrence.</p>
-        
-        <Accordion title="Coverage Overview (Accidental Stains & Damage)">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-            <div>
-              <h4 className="font-bold text-green-700 flex items-center mb-2"><CheckCircle className="w-4 h-4 mr-2"/> Accidental Stains</h4>
-              <ul className="text-sm space-y-1 list-disc pl-4 text-gray-700">
-                <li><strong>Food & Drink:</strong> All food and beverage spills.</li>
-                <li><strong>Household:</strong> Paint, gum, crayons, soaps, adhesives.</li>
-                <li><strong>Cosmetics:</strong> Nail polish, acetone, lipstick, creams, hair dye, fake tan.</li>
-                <li><strong>Biological:</strong> Blood and bodily fluids.</li>
-                <li><strong>Chemicals:</strong> Corrosive chemicals and acids.</li>
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">2. Determining the Outcome</h3>
+            
+            <Accordion title="When to DECLINE">
+              <ul className="list-disc pl-5 space-y-2 text-sm mt-2">
+                <li><strong>No Defect / Change of Mind:</strong> Item works perfectly; customer changed mind on colour/size.</li>
+                <li><strong>Comfort:</strong> Item is functioning normally, but customer finds it too firm/soft.</li>
+                <li><strong>Not Manufacturing:</strong> Damage from misuse, neglect, animals, sun damage, or incorrect assembly.</li>
+                <li><strong>Wear & Tear:</strong> Expected age-related issues (slight foam softening, fabric puddling).</li>
               </ul>
-            </div>
-            <div>
-              <h4 className="font-bold text-green-700 flex items-center mb-2"><CheckCircle className="w-4 h-4 mr-2"/> Accidental Damage</h4>
-              <ul className="text-sm space-y-1 list-disc pl-4 text-gray-700">
-                <li><strong>Physical:</strong> Rips, cuts, and tears.</li>
-                <li><strong>Heat:</strong> Cigarette burns.</li>
-                <li><strong>Surface:</strong> Scuffs, grazing, pulled stitching (non-manufacturing).</li>
-                <li><strong>Pets:</strong> Damage caused specifically by pet bodily fluids.</li>
+            </Accordion>
+
+            <Accordion title="When to MAKE AN OFFER">
+              <p className="text-sm font-semibold mb-2 text-blue-800">If at least ONE manufacturing defect is found, an offer MUST be made.</p>
+              <ul className="list-disc pl-5 space-y-2 text-sm">
+                <li><strong>DTK (Discount to Keep):</strong> Minor cosmetic issues; item still usable or near end of warranty.</li>
+                <li><strong>Change Over:</strong> Item is broken, unsafe, or not functioning. Exchange for identical unit.</li>
+                <li><strong>Reselection:</strong> Item discontinued or customer lost faith. Value applied to new item.</li>
+                <li><strong>Refund:</strong> Serious defects ("Subject 10") or no other resolution suitable.</li>
               </ul>
+            </Accordion>
+          </React.Fragment>
+        )
+      },
+      {
+        id: 'claim-resolution',
+        category: 'Warranty & Claims',
+        title: 'Claim Resolution Process',
+        keywords: 'resolve retail salesforce close notes flow',
+        content: (
+          <React.Fragment>
+            <div className="bg-amart-blue text-white p-4 rounded-md mb-6 text-center shadow-md">
+              <h2 className="text-2xl font-bold mb-1">Core Principle</h2>
+              <p className="text-lg">If you can resolve it, resolve it!</p>
+              <p className="text-sm text-blue-200 mt-2">Do not refer the customer back to their case manager if you can action the resolution immediately.</p>
             </div>
-          </div>
-        </Accordion>
 
-        <Accordion title="Exclusions (What is NOT covered)">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-            <div>
-              <h4 className="font-bold text-red-700 flex items-center mb-2"><X className="w-4 h-4 mr-2"/> Wear & Tear / Accumulation</h4>
-              <ul className="text-sm space-y-1 list-disc pl-4 text-gray-700">
-                <li>Multiple or accumulated stains/damages.</li>
-                <li>Fading (including sunlight), pilling, creasing, or "puddling".</li>
-                <li>Gradual build-up of mould, grime, or dirt.</li>
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">5-Step Process Flow</h3>
+
+            {/* Structural Element 3: Integrated Diagramming (Using CSS/SVG Mockup) */}
+            <div className="hidden sm:flex items-center justify-between bg-gray-50 p-6 rounded-lg border border-gray-200 mb-8 overflow-x-auto">
+              <div className="flex flex-col items-center"><div className="w-12 h-12 bg-blue-100 text-blue-800 rounded-full flex items-center justify-center font-bold mb-2 border-2 border-blue-400">1</div><span className="text-xs text-center font-semibold">Verify Retail</span></div>
+              <div className="h-0.5 bg-gray-300 w-12 flex-shrink-0"></div>
+              <div className="flex flex-col items-center"><div className="w-12 h-12 bg-blue-100 text-blue-800 rounded-full flex items-center justify-center font-bold mb-2 border-2 border-blue-400">2</div><span className="text-xs text-center font-semibold">Authenticate</span></div>
+              <div className="h-0.5 bg-gray-300 w-12 flex-shrink-0"></div>
+              <div className="flex flex-col items-center"><div className="w-12 h-12 bg-blue-100 text-blue-800 rounded-full flex items-center justify-center font-bold mb-2 border-2 border-blue-400">3</div><span className="text-xs text-center font-semibold">Align Systems</span></div>
+              <div className="h-0.5 bg-gray-300 w-12 flex-shrink-0"></div>
+              <div className="flex flex-col items-center"><div className="w-12 h-12 bg-blue-100 text-blue-800 rounded-full flex items-center justify-center font-bold mb-2 border-2 border-blue-400">4</div><span className="text-xs text-center font-semibold">Finalise Salesforce</span></div>
+              <div className="h-0.5 bg-gray-300 w-12 flex-shrink-0"></div>
+              <div className="flex flex-col items-center"><div className="w-12 h-12 bg-green-100 text-green-800 rounded-full flex items-center justify-center font-bold mb-2 border-2 border-green-400">5</div><span className="text-xs text-center font-semibold">Document & Note</span></div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="p-4 bg-white border border-gray-200 rounded-md shadow-sm">
+                <h4 className="font-bold text-lg text-amart-blue">1. Verify Details in Retail</h4>
+                <p className="text-sm text-gray-600 mt-1">Retail is our primary source of truth. Match customer names and check for duplicate claims/offers.</p>
+              </div>
+              <div className="p-4 bg-white border border-gray-200 rounded-md shadow-sm">
+                <h4 className="font-bold text-lg text-amart-blue">2. Authenticate Identity</h4>
+                <p className="text-sm text-gray-600 mt-1">If details don't align, send an authorisation email or call to verbally confirm identity.</p>
+              </div>
+              <div className="p-4 bg-white border border-gray-200 rounded-md shadow-sm">
+                <h4 className="font-bold text-lg text-amart-blue">3. Align Systems</h4>
+                <p className="text-sm text-gray-600 mt-1">Ensure resolution in Salesforce matches Retail exactly (e.g., Changeover noted in Retail).</p>
+              </div>
+              <div className="p-4 bg-white border border-gray-200 rounded-md shadow-sm">
+                <h4 className="font-bold text-lg text-amart-blue">4. Finalise in Salesforce</h4>
+                <p className="text-sm text-gray-600 mt-1">Move task bar to "Resolved" or "Closed". (Cannot close if tech work order is incomplete).</p>
+              </div>
+              <div className="p-4 bg-white border border-gray-200 rounded-md shadow-sm">
+                <h4 className="font-bold text-lg text-amart-blue">5. Document and Communicate</h4>
+                <p className="text-sm text-gray-600 mt-1">@Tag the Case Owner in Salesforce. Crucially, copy or summarise these notes into Retail as some staff only access Retail.</p>
+              </div>
+            </div>
+          </React.Fragment>
+        )
+      },
+      {
+        id: 'genesys-purecloud',
+        category: 'Systems & Tech',
+        title: 'Genesys Purecloud Guide',
+        keywords: 'phone calls hold mute transfer inbound outbound email messaging wrap up script',
+        content: (
+          <React.Fragment>
+            <p className="mb-4">Standard operating procedures for using Genesys Cloud within the CSC department.</p>
+
+            {/* Structural Element 10: Video Timestamp Mockup */}
+            <div className="bg-gray-900 rounded-lg p-6 flex flex-col items-center justify-center mb-8 text-white">
+              <PlayCircle className="w-16 h-16 text-blue-400 mb-2 opacity-80" />
+              <h4 className="font-semibold text-lg">Genesys Training Video</h4>
+              <p className="text-sm text-gray-400 mb-4">Click timestamps to jump to specific topics:</p>
+              <div className="flex flex-wrap gap-2 justify-center">
+                <button className="px-3 py-1 bg-gray-800 hover:bg-blue-600 rounded-full text-xs font-mono transition-colors">00:45 - Login & Active Toggle</button>
+                <button className="px-3 py-1 bg-gray-800 hover:bg-blue-600 rounded-full text-xs font-mono transition-colors">02:15 - Handling Inbound Calls</button>
+                <button className="px-3 py-1 bg-gray-800 hover:bg-blue-600 rounded-full text-xs font-mono transition-colors">05:30 - Email Wrap-up Codes</button>
+              </div>
+            </div>
+
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Phone Operations</h3>
+            <Accordion title="Inbound Calls">
+              <ul className="list-disc pl-5 space-y-2 mt-2 text-sm">
+                <li><strong>Verbatim Script:</strong> "Thanks for calling the Amart Furniture Customer Solutions Team! Can I please get your full name, mobile number and order number?"</li>
+                <li><strong>Transcript:</strong> Use the desktop transcript to gauge the customer's need before they speak.</li>
+                <li><strong>Consulting:</strong> After ending a consult with a third party, Genesys automatically takes the customer off hold and connects you again.</li>
               </ul>
+            </Accordion>
+            
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Email & Messaging Management</h3>
+            <Callout type="info" title="30-Second Rule">
+              Incoming emails and messages appear as a request in your inbox. You have <strong>30 seconds</strong> to accept the interaction before it is automatically reallocated to another available agent.
+            </Callout>
+
+            <Accordion title="Email Wrap-up Procedure">
+              <ol className="list-decimal pl-5 space-y-2 mt-2 text-sm">
+                <li>Select <strong>Scripts</strong> in top right.</li>
+                <li>Select reason and sub-reason.</li>
+                <li>Enter info into wrap-up section (Note: says Con-ID, not Zendesk Case Number).</li>
+                <li>Select <strong>Wrap-Up Codes</strong> and choose the applicable option.</li>
+                <li>Ensure all notes are also added into Retail!</li>
+              </ol>
+            </Accordion>
+          </React.Fragment>
+        )
+      },
+      {
+        id: 'salesforce-status',
+        category: 'Systems & Tech',
+        title: 'Salesforce Case Status Definitions',
+        keywords: 'open validation review resolved closed client response task',
+        content: (
+          <React.Fragment>
+            <div className="overflow-x-auto mb-6">
+              <table className="min-w-full text-sm text-left border border-gray-200">
+                <thead className="bg-amart-blue text-white">
+                  <tr><th className="p-3 border">Status</th><th className="p-3 border">Definition & Required Action</th></tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b"><td className="p-3 border font-semibold">New</td><td className="p-3 border">Case not yet opened or actioned.</td></tr>
+                  <tr className="border-b"><td className="p-3 border font-semibold">Requesting Validation</td><td className="p-3 border">Claimant is NOT original customer. Must email retail owner for auth. Do not proceed until received.</td></tr>
+                  <tr className="border-b"><td className="p-3 border font-semibold">Open</td><td className="p-3 border">Case active. Waiting for photos or tech report.</td></tr>
+                  <tr className="border-b"><td className="p-3 border font-semibold text-amart-red">Client Response</td><td className="p-3 border bg-red-50">New email received. <strong>Must reply, then change status.</strong> Complete CR task simultaneously. Never leave a case here.</td></tr>
+                  <tr className="border-b"><td className="p-3 border font-semibold">Higher Management Review</td><td className="p-3 border">Escalated. <strong>Critical:</strong> Manually notify manager directly; changing status does not alert them.</td></tr>
+                  <tr className="border-b"><td className="p-3 border font-semibold">Resolution Required</td><td className="p-3 border">Actively making offers to customer.</td></tr>
+                  <tr className="border-b"><td className="p-3 border font-semibold">Resolved</td><td className="p-3 border">Settled. Keep here only if work order still open/waiting for payroll.</td></tr>
+                  <tr><td className="p-3 border font-semibold">Closed</td><td className="p-3 border">Done and dusted (resolved or declined).</td></tr>
+                </tbody>
+              </table>
             </div>
-            <div>
-              <h4 className="font-bold text-red-700 flex items-center mb-2"><X className="w-4 h-4 mr-2"/> Specific Exclusions</h4>
-              <ul className="text-sm space-y-1 list-disc pl-4 text-gray-700">
-                <li><strong>Pets:</strong> "Jaws and claws" (chewing/scratching) or wildlife/insects.</li>
-                <li><strong>Fluids & Odours:</strong> Sweat, body hair/oils, dye transfer, offensive odours.</li>
-                <li><strong>Hardware:</strong> Loss of buttons, zippers, frames, internal filling.</li>
-                <li><strong>External:</strong> Transportation damage, contractors, vandalism, neglect, Acts of God.</li>
-              </ul>
+
+            <Callout type="warning" title="Client Response Tasks">
+              Automated tasks named "New Case Response" appear in Open Activities. <strong>Strict Rules:</strong> Do not edit the task. Do not push the due date out. Tasks must ONLY be marked as closed once the email is actioned.
+            </Callout>
+          </React.Fragment>
+        )
+      },
+      {
+        id: 'delivered-sales',
+        category: 'Processes & Reports',
+        title: 'Delivered Sales Management',
+        keywords: 'budget variance target ringies split delivery store metrics',
+        content: (
+          <React.Fragment>
+            <p className="mb-4">Understanding delivered sales metrics and how Customer Service Agents use them to drive store success and meet targets.</p>
+            
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Understanding Metrics</h3>
+            <ul className="list-disc pl-5 space-y-2 mb-6">
+              <li><strong>Budgeted Delivered Sales:</strong> The target/expected value of delivered sales.</li>
+              <li><strong>Delivered Sales:</strong> Actual revenue from items delivered the previous week.</li>
+              <li><strong>Variance:</strong> Percentage difference. Positive = exceeded target. Negative = fell short.</li>
+            </ul>
+
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Action Plan for Negative Variance</h3>
+            <p className="text-sm mb-4">When a store is in the "Red" (negative variance), prioritise these actions:</p>
+
+            <div className="space-y-4">
+              <div className="border border-red-200 bg-red-50 rounded-md p-4">
+                <h4 className="font-bold text-red-800 text-lg">Priority 1: "Ringies All" & DC</h4>
+                <p className="text-sm mt-1 mb-2">All items are in stock, but customer hasn't been contacted to schedule.</p>
+                <p className="text-sm font-semibold">Action: Contact these customers immediately. Converting these directly increases the store's "delivered" sales figures.</p>
+              </div>
+              
+              <div className="border border-orange-200 bg-orange-50 rounded-md p-4">
+                <h4 className="font-bold text-orange-800 text-lg">Priority 2: "Ringies Some"</h4>
+                <p className="text-sm mt-1 mb-2">Only part of the order is in stock.</p>
+                <p className="text-sm font-semibold">Action: Offer Split Deliveries. Delivering available items now contributes partial revenue to the metric, reducing the shortfall.</p>
+              </div>
             </div>
-          </div>
-        </Accordion>
+          </React.Fragment>
+        )
+      },
+      {
+        id: 'templates',
+        category: 'Communication & Templates',
+        title: 'Standard Templates & Formats',
+        keywords: 'dtk email reply copy paste spiel decline gift card',
+        content: (
+          <React.Fragment>
+            <Callout type="info" title="Usage Rules">
+              Always fill out templates completely for audit purposes. Generic entries like "as per store" are not acceptable and will result in denied requests.
+            </Callout>
 
-        <Accordion title="Claim Requirements & Conditions">
-           <ul className="text-sm space-y-2 list-disc pl-5 text-gray-700 mt-2">
-             <li><strong>Reporting Window:</strong> Must be reported within 5 days.</li>
-             <li><strong>Identification:</strong> Stains must be identifiable and consistent with the claim.</li>
-             <li><strong>Cleanliness:</strong> If too dirty to repair, customer must pay for professional cleaning first.</li>
-             <li><strong>Cleaning Marks:</strong> Watermarks from spot cleaning are not covered (indicates general soiling).</li>
-             <li><strong>Care Products:</strong> Damage from failing to follow instructions or misuse of care products is excluded.</li>
-           </ul>
-        </Accordion>
-
-        <h3 className="text-xl font-bold mt-8 mb-3 text-blue-900 border-b pb-2">Smart Care 2: Product Overview & Care Kits</h3>
-        <p className="text-sm mb-4">Specialized cleaning, revitalizing, and protection solutions. Most include a multi-year accidental damage protection plan.</p>
-        
-        <div className="overflow-x-auto mb-6">
-          <table className="min-w-full text-sm text-left border border-gray-200">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="p-2 border">Product Kit</th>
-                <th className="p-2 border">Protection</th>
-                <th className="p-2 border">Primary Formula/Tech</th>
-                <th className="p-2 border">Key Benefit</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="p-2 border font-medium">Leather Care</td>
-                <td className="p-2 border">5 Years</td>
-                <td className="p-2 border">Citrus-based (No Silicones)</td>
-                <td className="p-2 border">Preserves natural look; can double leather life.</td>
-              </tr>
-              <tr>
-                <td className="p-2 border font-medium">Fabric Care</td>
-                <td className="p-2 border">5 Years</td>
-                <td className="p-2 border">Citrus-based (No Silicones)</td>
-                <td className="p-2 border">No chemical rings; Refresher Mist provides fresh scent.</td>
-              </tr>
-              <tr>
-                <td className="p-2 border font-medium">General Upholstery</td>
-                <td className="p-2 border">5 Years</td>
-                <td className="p-2 border">Citrus-based (No Silicones)</td>
-                <td className="p-2 border">Deep cleaning; residue-free.</td>
-              </tr>
-              <tr>
-                <td className="p-2 border font-medium">Mattress Protector</td>
-                <td className="p-2 border">10 Years</td>
-                <td className="p-2 border">AVP Technology</td>
-                <td className="p-2 border">Hypoallergenic, dust-proof, mite-proof, moisture-proof.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 className="text-xl font-bold mt-8 mb-3 text-blue-900 border-b pb-2">Smart Care 3: Claim Process & Limits</h3>
-        <p className="text-sm mb-4">Operational limits and service scopes for accidental damage claims.</p>
-
-        <Callout type="warning" title="Critical Reporting Window">
-          Claims <strong>must be filed within 5 days</strong> of the incident. Delayed claims may be rejected because stains can set and become permanent.
-        </Callout>
-
-        <ul className="list-disc pl-5 space-y-3 text-sm text-gray-800">
-          <li>
-            <strong>Financial Limit:</strong> Total claims cannot exceed the original purchase value of the item. 
-            <br/><span className="text-gray-600"><em>Example: If a customer has an $800 sofa and makes two successful claims totaling $600, they only have $200 of coverage remaining. Once the $800 limit is reached, the plan is exhausted.</em></span>
-          </li>
-          <li>
-            <strong>Service Scope:</strong> If approved, the SmartCare team cleans or repairs the <strong>specific damage only</strong>. They do not clean or reupholster the entire item.
-          </li>
-          <li>
-            <strong>Eligible Items:</strong> Dining chairs, sofas, click-clacks, and mattress protectors. Must be purchased at the time of sale.
-          </li>
-        </ul>
-      </>
-    )
-  },
-  {
-    id: 'reading-reports',
-    category: 'Processes & Reports',
-    title: 'Guide to Reading Technician Reports',
-    keywords: 'DTK reselection change over outcome decline lrg',
-    content: (
-      <>
-        <p className="mb-4">How to read, review, and process technician reports to determine the appropriate claim outcome.</p>
-
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">1. Verification Checklist</h3>
-        <p className="text-sm text-gray-600 mb-2">Before reviewing a claim, ensure the technician provided:</p>
-        <ul className="list-disc pl-5 space-y-1 mb-6 text-sm text-gray-800">
-          <li><strong>Full Photo & Close-ups:</strong> Entire item + specific damages.</li>
-          <li><strong>Description & Categorisation:</strong> Clear explanation, customer vs manufacturing fault.</li>
-          <li><strong>Repair Status:</strong> Quote provided or reason why it can't be fixed (Beyond Repair, Not Viable).</li>
-          <li><strong>LRG Discount:</strong> Ensure a 5% LRG discount has been applied to final quotes.</li>
-          <li><strong>Clean Test:</strong> Completed with photos if requested for leather sofas.</li>
-        </ul>
-
-        <Callout type="warning" title="Agent Override Rule">
-          While techs provide an opinion, agents must ensure findings align with our quality guarantee. Discrepancies going against a tech report require Team Leader (TL) approval and clear documentation.
-        </Callout>
-
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">2. Determining the Outcome</h3>
-        
-        <Accordion title="When to DECLINE">
-          <ul className="list-disc pl-5 space-y-2 text-sm mt-2">
-            <li><strong>No Defect / Change of Mind:</strong> Item works perfectly; customer changed mind on colour/size.</li>
-            <li><strong>Comfort:</strong> Item is functioning normally, but customer finds it too firm/soft.</li>
-            <li><strong>Not Manufacturing:</strong> Damage from misuse, neglect, animals, sun damage, or incorrect assembly.</li>
-            <li><strong>Wear & Tear:</strong> Expected age-related issues (slight foam softening, fabric puddling).</li>
-          </ul>
-        </Accordion>
-
-        <Accordion title="When to MAKE AN OFFER">
-          <p className="text-sm font-semibold mb-2 text-blue-800">If at least ONE manufacturing defect is found, an offer MUST be made.</p>
-          <ul className="list-disc pl-5 space-y-2 text-sm">
-            <li><strong>DTK (Discount to Keep):</strong> Minor cosmetic issues; item still usable or near end of warranty.</li>
-            <li><strong>Change Over:</strong> Item is broken, unsafe, or not functioning. Exchange for identical unit.</li>
-            <li><strong>Reselection:</strong> Item discontinued or customer lost faith. Value applied to new item.</li>
-            <li><strong>Refund:</strong> Serious defects ("Subject 10") or no other resolution suitable.</li>
-          </ul>
-        </Accordion>
-      </>
-    )
-  },
-  {
-    id: 'claim-resolution',
-    category: 'Warranty & Claims',
-    title: 'Claim Resolution Process',
-    keywords: 'resolve retail salesforce close notes flow',
-    content: (
-      <>
-        <div className="bg-blue-900 text-white p-4 rounded-md mb-6 text-center shadow-md">
-          <h2 className="text-2xl font-bold mb-1">Core Principle</h2>
-          <p className="text-lg">If you can resolve it, resolve it!</p>
-          <p className="text-sm text-blue-200 mt-2">Do not refer the customer back to their case manager if you can action the resolution immediately.</p>
-        </div>
-
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">5-Step Process Flow</h3>
-
-        {/* Structural Element 3: Integrated Diagramming (Using CSS/SVG Mockup) */}
-        <div className="hidden sm:flex items-center justify-between bg-gray-50 p-6 rounded-lg border border-gray-200 mb-8 overflow-x-auto">
-          <div className="flex flex-col items-center"><div className="w-12 h-12 bg-blue-100 text-blue-800 rounded-full flex items-center justify-center font-bold mb-2 border-2 border-blue-400">1</div><span className="text-xs text-center font-semibold">Verify Retail</span></div>
-          <div className="h-0.5 bg-gray-300 w-12 flex-shrink-0"></div>
-          <div className="flex flex-col items-center"><div className="w-12 h-12 bg-blue-100 text-blue-800 rounded-full flex items-center justify-center font-bold mb-2 border-2 border-blue-400">2</div><span className="text-xs text-center font-semibold">Authenticate</span></div>
-          <div className="h-0.5 bg-gray-300 w-12 flex-shrink-0"></div>
-          <div className="flex flex-col items-center"><div className="w-12 h-12 bg-blue-100 text-blue-800 rounded-full flex items-center justify-center font-bold mb-2 border-2 border-blue-400">3</div><span className="text-xs text-center font-semibold">Align Systems</span></div>
-          <div className="h-0.5 bg-gray-300 w-12 flex-shrink-0"></div>
-          <div className="flex flex-col items-center"><div className="w-12 h-12 bg-blue-100 text-blue-800 rounded-full flex items-center justify-center font-bold mb-2 border-2 border-blue-400">4</div><span className="text-xs text-center font-semibold">Finalise Salesforce</span></div>
-          <div className="h-0.5 bg-gray-300 w-12 flex-shrink-0"></div>
-          <div className="flex flex-col items-center"><div className="w-12 h-12 bg-green-100 text-green-800 rounded-full flex items-center justify-center font-bold mb-2 border-2 border-green-400">5</div><span className="text-xs text-center font-semibold">Document & Note</span></div>
-        </div>
-
-        <div className="space-y-4">
-          <div className="p-4 bg-white border border-gray-200 rounded-md shadow-sm">
-            <h4 className="font-bold text-lg text-blue-900">1. Verify Details in Retail</h4>
-            <p className="text-sm text-gray-600 mt-1">Retail is our primary source of truth. Match customer names and check for duplicate claims/offers.</p>
-          </div>
-          <div className="p-4 bg-white border border-gray-200 rounded-md shadow-sm">
-            <h4 className="font-bold text-lg text-blue-900">2. Authenticate Identity</h4>
-            <p className="text-sm text-gray-600 mt-1">If details don't align, send an authorisation email or call to verbally confirm identity.</p>
-          </div>
-          <div className="p-4 bg-white border border-gray-200 rounded-md shadow-sm">
-            <h4 className="font-bold text-lg text-blue-900">3. Align Systems</h4>
-            <p className="text-sm text-gray-600 mt-1">Ensure resolution in Salesforce matches Retail exactly (e.g., Changeover noted in Retail).</p>
-          </div>
-          <div className="p-4 bg-white border border-gray-200 rounded-md shadow-sm">
-            <h4 className="font-bold text-lg text-blue-900">4. Finalise in Salesforce</h4>
-            <p className="text-sm text-gray-600 mt-1">Move task bar to "Resolved" or "Closed". (Cannot close if tech work order is incomplete).</p>
-          </div>
-          <div className="p-4 bg-white border border-gray-200 rounded-md shadow-sm">
-            <h4 className="font-bold text-lg text-blue-900">5. Document and Communicate</h4>
-            <p className="text-sm text-gray-600 mt-1">@Tag the Case Owner in Salesforce. Crucially, copy or summarise these notes into Retail as some staff only access Retail.</p>
-          </div>
-        </div>
-      </>
-    )
-  },
-  {
-    id: 'genesys-purecloud',
-    category: 'Systems & Tech',
-    title: 'Genesys Purecloud Guide',
-    keywords: 'phone calls hold mute transfer inbound outbound email messaging wrap up script',
-    content: (
-      <>
-        <p className="mb-4">Standard operating procedures for using Genesys Cloud within the CSC department.</p>
-
-        {/* Structural Element 10: Video Timestamp Mockup */}
-        <div className="bg-gray-900 rounded-lg p-6 flex flex-col items-center justify-center mb-8 text-white">
-          <PlayCircle className="w-16 h-16 text-blue-400 mb-2 opacity-80" />
-          <h4 className="font-semibold text-lg">Genesys Training Video</h4>
-          <p className="text-sm text-gray-400 mb-4">Click timestamps to jump to specific topics:</p>
-          <div className="flex flex-wrap gap-2 justify-center">
-            <button className="px-3 py-1 bg-gray-800 hover:bg-blue-600 rounded-full text-xs font-mono transition-colors">00:45 - Login & Active Toggle</button>
-            <button className="px-3 py-1 bg-gray-800 hover:bg-blue-600 rounded-full text-xs font-mono transition-colors">02:15 - Handling Inbound Calls</button>
-            <button className="px-3 py-1 bg-gray-800 hover:bg-blue-600 rounded-full text-xs font-mono transition-colors">05:30 - Email Wrap-up Codes</button>
-          </div>
-        </div>
-
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Phone Operations</h3>
-        <Accordion title="Inbound Calls">
-          <ul className="list-disc pl-5 space-y-2 mt-2 text-sm">
-            <li><strong>Verbatim Script:</strong> "Thanks for calling the Amart Furniture Customer Solutions Team! Can I please get your full name, mobile number and order number?"</li>
-            <li><strong>Transcript:</strong> Use the desktop transcript to gauge the customer's need before they speak.</li>
-            <li><strong>Consulting:</strong> After ending a consult with a third party, Genesys automatically takes the customer off hold and connects you again.</li>
-          </ul>
-        </Accordion>
-        
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Email & Messaging Management</h3>
-        <Callout type="info" title="30-Second Rule">
-          Incoming emails and messages appear as a request in your inbox. You have <strong>30 seconds</strong> to accept the interaction before it is automatically reallocated to another available agent.
-        </Callout>
-
-        <Accordion title="Email Wrap-up Procedure">
-          <ol className="list-decimal pl-5 space-y-2 mt-2 text-sm">
-            <li>Select <strong>Scripts</strong> in top right.</li>
-            <li>Select reason and sub-reason.</li>
-            <li>Enter info into wrap-up section (Note: says Con-ID, not Zendesk Case Number).</li>
-            <li>Select <strong>Wrap-Up Codes</strong> and choose the applicable option.</li>
-            <li>Ensure all notes are also added into Retail!</li>
-          </ol>
-        </Accordion>
-      </>
-    )
-  },
-  {
-    id: 'salesforce-status',
-    category: 'Systems & Tech',
-    title: 'Salesforce Case Status Definitions',
-    keywords: 'open validation review resolved closed client response task',
-    content: (
-      <>
-        <div className="overflow-x-auto mb-6">
-          <table className="min-w-full text-sm text-left border border-gray-200">
-            <thead className="bg-blue-900 text-white">
-              <tr><th className="p-3 border">Status</th><th className="p-3 border">Definition & Required Action</th></tr>
-            </thead>
-            <tbody>
-              <tr className="border-b"><td className="p-3 border font-semibold">New</td><td className="p-3 border">Case not yet opened or actioned.</td></tr>
-              <tr className="border-b"><td className="p-3 border font-semibold">Requesting Validation</td><td className="p-3 border">Claimant is NOT original customer. Must email retail owner for auth. Do not proceed until received.</td></tr>
-              <tr className="border-b"><td className="p-3 border font-semibold">Open</td><td className="p-3 border">Case active. Waiting for photos or tech report.</td></tr>
-              <tr className="border-b"><td className="p-3 border font-semibold text-red-600">Client Response</td><td className="p-3 border bg-red-50">New email received. <strong>Must reply, then change status.</strong> Complete CR task simultaneously. Never leave a case here.</td></tr>
-              <tr className="border-b"><td className="p-3 border font-semibold">Higher Management Review</td><td className="p-3 border">Escalated. <strong>Critical:</strong> Manually notify manager directly; changing status does not alert them.</td></tr>
-              <tr className="border-b"><td className="p-3 border font-semibold">Resolution Required</td><td className="p-3 border">Actively making offers to customer.</td></tr>
-              <tr className="border-b"><td className="p-3 border font-semibold">Resolved</td><td className="p-3 border">Settled. Keep here only if work order still open/waiting for payroll.</td></tr>
-              <tr><td className="p-3 border font-semibold">Closed</td><td className="p-3 border">Done and dusted (resolved or declined).</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <Callout type="warning" title="Client Response Tasks">
-          Automated tasks named "New Case Response" appear in Open Activities. <strong>Strict Rules:</strong> Do not edit the task. Do not push the due date out. Tasks must ONLY be marked as closed once the email is actioned.
-        </Callout>
-      </>
-    )
-  },
-  {
-    id: 'delivered-sales',
-    category: 'Processes & Reports',
-    title: 'Delivered Sales Management',
-    keywords: 'budget variance target ringies split delivery store metrics',
-    content: (
-      <>
-        <p className="mb-4">Understanding delivered sales metrics and how Customer Service Agents use them to drive store success and meet targets.</p>
-        
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Understanding Metrics</h3>
-        <ul className="list-disc pl-5 space-y-2 mb-6">
-          <li><strong>Budgeted Delivered Sales:</strong> The target/expected value of delivered sales.</li>
-          <li><strong>Delivered Sales:</strong> Actual revenue from items delivered the previous week.</li>
-          <li><strong>Variance:</strong> Percentage difference. Positive = exceeded target. Negative = fell short.</li>
-        </ul>
-
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Action Plan for Negative Variance</h3>
-        <p className="text-sm mb-4">When a store is in the "Red" (negative variance), prioritise these actions:</p>
-
-        <div className="space-y-4">
-          <div className="border border-red-200 bg-red-50 rounded-md p-4">
-            <h4 className="font-bold text-red-800 text-lg">Priority 1: "Ringies All" & DC</h4>
-            <p className="text-sm mt-1 mb-2">All items are in stock, but customer hasn't been contacted to schedule.</p>
-            <p className="text-sm font-semibold">Action: Contact these customers immediately. Converting these directly increases the store's "delivered" sales figures.</p>
-          </div>
-          
-          <div className="border border-orange-200 bg-orange-50 rounded-md p-4">
-            <h4 className="font-bold text-orange-800 text-lg">Priority 2: "Ringies Some"</h4>
-            <p className="text-sm mt-1 mb-2">Only part of the order is in stock.</p>
-            <p className="text-sm font-semibold">Action: Offer Split Deliveries. Delivering available items now contributes partial revenue to the metric, reducing the shortfall.</p>
-          </div>
-        </div>
-      </>
-    )
-  },
-  {
-    id: 'templates',
-    category: 'Communication & Templates',
-    title: 'Standard Templates & Formats',
-    keywords: 'dtk email reply copy paste spiel decline gift card',
-    content: (
-      <>
-        <Callout type="info" title="Usage Rules">
-          Always fill out templates completely for audit purposes. Generic entries like "as per store" are not acceptable and will result in denied requests.
-        </Callout>
-
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">DTK (Discount To Keep) Formatting</h3>
-        <div className="bg-gray-800 text-green-400 p-4 rounded-md font-mono text-sm whitespace-pre-wrap mb-6">
-          {`Item: [Name of item]
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">DTK (Discount To Keep) Formatting</h3>
+            <div className="bg-gray-800 text-green-400 p-4 rounded-md font-mono text-sm whitespace-pre-wrap mb-6">
+              {`Item: [Name of item]
 QTY: [Number of items discounted]
 Outcome: [Store Credit or Refund]
 Damage: [Specific, detailed description of the fault]`}
-        </div>
+            </div>
 
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Support Request Format</h3>
-        <div className="bg-gray-800 text-green-400 p-4 rounded-md font-mono text-sm whitespace-pre-wrap mb-6">
-          {`SALES ORDER/CLAIM NUMBER: 
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Support Request Format</h3>
+            <div className="bg-gray-800 text-green-400 p-4 rounded-md font-mono text-sm whitespace-pre-wrap mb-6">
+              {`SALES ORDER/CLAIM NUMBER: 
 NAME OF ITEM: 
 COST OF ITEM: 
 AGE OF ITEM: 
@@ -574,215 +628,213 @@ WARRANTY PERIOD:
 Issue: 
 Outcome request: (Mandatory field)
 [INSERT ALL PHOTOS]`}
-        </div>
-
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Common Responses (OE & Customer Care)</h3>
-        <Accordion title="14-Day Offer Timeframe">
-          <p className="p-3 bg-gray-50 border border-gray-200 italic text-sm">"This offer remains valid for 14 days. Should you not accept within this period, a new assessment of your claim will be required. Kindly respond to this email to confirm your decision."</p>
-        </Accordion>
-        <Accordion title="Missing Sales Order">
-          <p className="p-3 bg-gray-50 border border-gray-200 italic text-sm">"Thank you for reaching out. We have reviewed your details and unfortunately we have not been able to locate the sales order. Please provide: Correct Sales Order Number, Full name of purchaser, Mobile number, Email address."</p>
-        </Accordion>
-        <Accordion title="Photos Not Opening / Refusing Photos">
-          <p className="p-3 bg-gray-50 border border-gray-200 italic text-sm">"We received the details, however the photos are not opening due to incompatible format. Please ensure each photo is JPEG/PNG and under 3MB. These photos are essential for us to accurately understand the situation and move forward."</p>
-        </Accordion>
-        <Accordion title="Declined: External Force / Non-Manufacturing">
-          <p className="p-3 bg-gray-50 border border-gray-200 italic text-sm">"After carefully reviewing the details, we regret to inform you that the decision to deny the claim remains unchanged. The issue highlighted does not originate from a manufacturing defect covered by our Quality Guarantee. The cause is likely an external force."</p>
-        </Accordion>
-      </>
-    )
-  },
-  {
-    id: 'retail-color-lingo',
-    category: 'Systems & Tech',
-    title: 'Retail Colours & CSC Lingo',
-    keywords: 'status mto dd c/o dtk rts wty background screen',
-    content: (
-      <>
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">Retail System Colour Guide</h3>
-        <p className="text-sm mb-4">Line backgrounds indicate fulfilment method or stock type.</p>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-          <div className="p-3 border text-sm font-semibold rounded bg-white">Standard Delivery</div>
-          <div className="p-3 border text-sm font-semibold rounded bg-gray-200">DD (Direct Delivery)</div>
-          <div className="p-3 border text-sm font-semibold rounded bg-pink-100">AS IS (Clearance)</div>
-          <div className="p-3 border text-sm font-semibold rounded bg-blue-100">MTO (Customised)</div>
-          <div className="p-3 border text-sm font-semibold rounded bg-yellow-100">RTS (Return to Store)</div>
-          <div className="p-3 border text-sm font-semibold rounded bg-purple-100">IST (Interstore Transfer)</div>
-          <div className="p-3 border text-sm font-semibold rounded bg-orange-100 text-orange-900">OE (Online Exclusive)</div>
-          <div className="p-3 border text-sm font-semibold rounded bg-red-100 text-red-900">Cancelled (Red Highlight)</div>
-        </div>
-
-        <h3 className="text-xl font-bold mt-6 mb-3 text-blue-900">CSC Lingo & Abbreviations</h3>
-        <Accordion title="Product & Warranty Status">
-          <ul className="list-disc pl-5 space-y-1 text-sm">
-            <li><strong>DOD:</strong> Damaged on Delivery.</li>
-            <li><strong>COM:</strong> Change of Mind (no functional defect, customer dislikes aesthetics/comfort).</li>
-            <li><strong>NW&T:</strong> Normal Wear and Tear.</li>
-            <li><strong>Not Manu:</strong> Issues caused by external factors (misuse, pets, damage).</li>
-            <li><strong>No Defect:</strong> Item functioning normally.</li>
-          </ul>
-        </Accordion>
-        <Accordion title="Resolution Offers">
-          <ul className="list-disc pl-5 space-y-1 text-sm">
-            <li><strong>RTS:</strong> Return to Store (full refund).</li>
-            <li><strong>Resell:</strong> Reselection (value applied to different item).</li>
-            <li><strong>C/O:</strong> Changeover (exchange for identical item).</li>
-            <li><strong>DTK:</strong> Discount to Keep (partial refund/credit).</li>
-            <li><strong>ISC:</strong> In-Store Credit.</li>
-          </ul>
-        </Accordion>
-      </>
-    )
-  }
-];
-
-// --- APP COMPONENT ---
-export default function App() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeArticleId, setActiveArticleId] = useState(kbData[0].id);
-
-  // Search logic (Structural Element #4 Simulation)
-  const filteredNavData = useMemo(() => {
-    if (!searchQuery) return categories.map(cat => ({
-      category: cat,
-      items: kbData.filter(item => item.category === cat)
-    }));
-
-    const query = searchQuery.toLowerCase();
-    const matches = kbData.filter(item => 
-      item.title.toLowerCase().includes(query) || 
-      item.keywords.toLowerCase().includes(query)
-    );
-
-    const activeCats = [...new Set(matches.map(m => m.category))];
-    return activeCats.map(cat => ({
-      category: cat,
-      items: matches.filter(item => item.category === cat)
-    }));
-  }, [searchQuery]);
-
-  const activeArticle = kbData.find(item => item.id === activeArticleId) || kbData[0];
-
-  return (
-    <div className="flex h-screen bg-gray-50 font-sans text-gray-900 overflow-hidden">
-      
-      {/* Mobile Overlay */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* SIDEBAR (Navigation) */}
-      <aside className={`fixed lg:static inset-y-0 left-0 w-72 bg-white border-r border-gray-200 z-30 transform transition-transform duration-300 ease-in-out flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-        <div className="p-5 border-b border-gray-200 bg-blue-900 text-white">
-          <h1 className="text-xl font-bold flex items-center gap-2">
-            <Book className="w-6 h-6 text-red-500" /> 
-            Amart KB
-          </h1>
-          <p className="text-xs text-blue-200 mt-1 uppercase tracking-wider font-semibold">Agent Process Guide</p>
-        </div>
-
-        <div className="p-4 border-b border-gray-200">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
-            <input 
-              type="text" 
-              placeholder="Search guides, policies..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-4 space-y-6">
-          {filteredNavData.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center mt-8">No results found.</p>
-          ) : (
-            filteredNavData.map((group, idx) => (
-              <div key={idx}>
-                <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 pl-2">
-                  {group.category}
-                </h2>
-                <ul className="space-y-1">
-                  {group.items.map(item => (
-                    <li key={item.id}>
-                      <button
-                        onClick={() => {
-                          setActiveArticleId(item.id);
-                          setSidebarOpen(false);
-                          setSearchQuery('');
-                        }}
-                        className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                          activeArticleId === item.id 
-                            ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-600' 
-                            : 'text-gray-700 hover:bg-gray-100'
-                        }`}
-                      >
-                        {item.title}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          )}
-        </div>
-      </aside>
-
-      {/* MAIN CONTENT AREA */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {/* Header */}
-        <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-4 lg:px-8 shrink-0">
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={() => setSidebarOpen(true)}
-              className="p-2 -ml-2 rounded-md hover:bg-gray-100 lg:hidden text-gray-600"
-            >
-              <Menu className="w-6 h-6" />
-            </button>
-            {/* Structural Element #8: Breadcrumb Mapping */}
-            <nav className="hidden sm:flex items-center text-sm text-gray-500">
-              <Home className="w-4 h-4 mr-2" />
-              <span>Support Home</span>
-              <ChevronRight className="w-4 h-4 mx-1" />
-              <span>{activeArticle.category}</span>
-              <ChevronRight className="w-4 h-4 mx-1" />
-              <span className="font-semibold text-blue-900 truncate max-w-xs">{activeArticle.title}</span>
-            </nav>
-          </div>
-          
-          <div className="flex items-center gap-4 text-sm font-medium text-gray-600">
-             <span className="hidden sm:inline-block px-2 py-1 bg-red-100 text-red-800 rounded text-xs">V.2026 Internal</span>
-          </div>
-        </header>
-
-        {/* Article Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-8 lg:p-12 scroll-smooth">
-          <article className="max-w-4xl mx-auto bg-white p-6 sm:p-10 rounded-xl shadow-sm border border-gray-100">
-            <header className="mb-8 border-b border-gray-100 pb-6">
-              <span className="text-xs font-bold tracking-widest text-red-600 uppercase mb-2 block">{activeArticle.category}</span>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-blue-900 tracking-tight leading-tight">
-                {activeArticle.title}
-              </h1>
-            </header>
-            
-            <div className="prose prose-blue max-w-none text-gray-800 leading-relaxed">
-              {activeArticle.content}
             </div>
 
-            {/* Structural Element #5: Instructional Feedback Loops */}
-            <FeedbackLoop />
-          </article>
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Common Responses (OE & Customer Care)</h3>
+            <Accordion title="14-Day Offer Timeframe">
+              <p className="p-3 bg-gray-50 border border-gray-200 italic text-sm">"This offer remains valid for 14 days. Should you not accept within this period, a new assessment of your claim will be required. Kindly respond to this email to confirm your decision."</p>
+            </Accordion>
+            <Accordion title="Missing Sales Order">
+              <p className="p-3 bg-gray-50 border border-gray-200 italic text-sm">"Thank you for reaching out. We have reviewed your details and unfortunately we have not been able to locate the sales order. Please provide: Correct Sales Order Number, Full name of purchaser, Mobile number, Email address."</p>
+            </Accordion>
+            <Accordion title="Photos Not Opening / Refusing Photos">
+              <p className="p-3 bg-gray-50 border border-gray-200 italic text-sm">"We received the details, however the photos are not opening due to incompatible format. Please ensure each photo is JPEG/PNG and under 3MB. These photos are essential for us to accurately understand the situation and move forward."</p>
+            </Accordion>
+            <Accordion title="Declined: External Force / Non-Manufacturing">
+              <p className="p-3 bg-gray-50 border border-gray-200 italic text-sm">"After carefully reviewing the details, we regret to inform you that the decision to deny the claim remains unchanged. The issue highlighted does not originate from a manufacturing defect covered by our Quality Guarantee. The cause is likely an external force."</p>
+            </Accordion>
+          </React.Fragment>
+        )
+      },
+      {
+        id: 'retail-color-lingo',
+        category: 'Systems & Tech',
+        title: 'Retail Colours & CSC Lingo',
+        keywords: 'status mto dd c/o dtk rts wty background screen',
+        content: (
+          <React.Fragment>
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">Retail System Colour Guide</h3>
+            <p className="text-sm mb-4">Line backgrounds indicate fulfilment method or stock type.</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+              <div className="p-3 border text-sm font-semibold rounded bg-white">Standard Delivery</div>
+              <div className="p-3 border text-sm font-semibold rounded bg-gray-200">DD (Direct Delivery)</div>
+              <div className="p-3 border text-sm font-semibold rounded bg-pink-100">AS IS (Clearance)</div>
+              <div className="p-3 border text-sm font-semibold rounded bg-blue-100">MTO (Customised)</div>
+              <div className="p-3 border text-sm font-semibold rounded bg-yellow-100">RTS (Return to Store)</div>
+              <div className="p-3 border text-sm font-semibold rounded bg-purple-100">IST (Interstore Transfer)</div>
+              <div className="p-3 border text-sm font-semibold rounded bg-orange-100 text-orange-900">OE (Online Exclusive)</div>
+              <div className="p-3 border text-sm font-semibold rounded bg-red-100 text-red-900">Cancelled (Red Highlight)</div>
+            </div>
+
+            <h3 className="text-xl font-bold mt-6 mb-3 text-amart-blue">CSC Lingo & Abbreviations</h3>
+            <Accordion title="Product & Warranty Status">
+              <ul className="list-disc pl-5 space-y-1 text-sm">
+                <li><strong>DOD:</strong> Damaged on Delivery.</li>
+                <li><strong>COM:</strong> Change of Mind (no functional defect, customer dislikes aesthetics/comfort).</li>
+                <li><strong>NW&T:</strong> Normal Wear and Tear.</li>
+                <li><strong>Not Manu:</strong> Issues caused by external factors (misuse, pets, damage).</li>
+                <li><strong>No Defect:</strong> Item functioning normally.</li>
+              </ul>
+            </Accordion>
+            <Accordion title="Resolution Offers">
+              <ul className="list-disc pl-5 space-y-1 text-sm">
+                <li><strong>RTS:</strong> Return to Store (full refund).</li>
+                <li><strong>Resell:</strong> Reselection (value applied to different item).</li>
+                <li><strong>C/O:</strong> Changeover (exchange for identical item).</li>
+                <li><strong>DTK:</strong> Discount to Keep (partial refund/credit).</li>
+                <li><strong>ISC:</strong> In-Store Credit.</li>
+              </ul>
+            </Accordion>
+          </React.Fragment>
+        )
+      }
+    ];
+
+    // --- APP COMPONENT ---
+    function App() {
+      const [sidebarOpen, setSidebarOpen] = useState(false);
+      const [searchQuery, setSearchQuery] = useState('');
+      const [activeArticleId, setActiveArticleId] = useState(kbData[0].id);
+
+      const filteredNavData = useMemo(() => {
+        if (!searchQuery) return categories.map(cat => ({
+          category: cat,
+          items: kbData.filter(item => item.category === cat)
+        }));
+
+        const query = searchQuery.toLowerCase();
+        const matches = kbData.filter(item => 
+          item.title.toLowerCase().includes(query) || 
+          item.keywords.toLowerCase().includes(query)
+        );
+
+        const activeCats = [...new Set(matches.map(m => m.category))];
+        return activeCats.map(cat => ({
+          category: cat,
+          items: matches.filter(item => item.category === cat)
+        }));
+      }, [searchQuery]);
+
+      const activeArticle = kbData.find(item => item.id === activeArticleId) || kbData[0];
+
+      return (
+        <div className="flex h-screen bg-gray-50 font-sans text-gray-900 overflow-hidden">
           
-          <footer className="max-w-4xl mx-auto mt-12 text-center text-sm text-gray-400 pb-8">
-            <p>© 2026 Amart Furniture Internal Knowledge Base. Confidential.</p>
-          </footer>
+          {sidebarOpen && (
+            <div 
+              className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
+              onClick={() => setSidebarOpen(false)}
+            />
+          )}
+
+          <aside className={`fixed lg:static inset-y-0 left-0 w-72 bg-white border-r border-gray-200 z-30 transform transition-transform duration-300 ease-in-out flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+            <div className="p-5 border-b border-gray-200 bg-amart-blue text-white">
+              <h1 className="text-xl font-bold flex items-center gap-2">
+                <Book className="w-6 h-6 text-amart-red" /> 
+                Amart KB
+              </h1>
+              <p className="text-xs text-blue-200 mt-1 uppercase tracking-wider font-semibold">Agent Process Guide</p>
+            </div>
+
+            <div className="p-4 border-b border-gray-200">
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
+                <input 
+                  type="text" 
+                  placeholder="Search guides, policies..." 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amart-blue focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-6">
+              {filteredNavData.length === 0 ? (
+                <p className="text-sm text-gray-500 text-center mt-8">No results found.</p>
+              ) : (
+                filteredNavData.map((group, idx) => (
+                  <div key={idx}>
+                    <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 pl-2">
+                      {group.category}
+                    </h2>
+                    <ul className="space-y-1">
+                      {group.items.map(item => (
+                        <li key={item.id}>
+                          <button
+                            onClick={() => {
+                              setActiveArticleId(item.id);
+                              setSidebarOpen(false);
+                              setSearchQuery('');
+                            }}
+                            className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                              activeArticleId === item.id 
+                                ? 'bg-blue-50 text-amart-blue border-l-4 border-amart-blue' 
+                                : 'text-gray-700 hover:bg-gray-100'
+                            }`}
+                          >
+                            {item.title}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              )}
+            </div>
+          </aside>
+
+          <main className="flex-1 flex flex-col h-full overflow-hidden relative">
+            <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-4 lg:px-8 shrink-0">
+              <div className="flex items-center gap-4">
+                <button 
+                  onClick={() => setSidebarOpen(true)}
+                  className="p-2 -ml-2 rounded-md hover:bg-gray-100 lg:hidden text-gray-600"
+                >
+                  <Menu className="w-6 h-6" />
+                </button>
+                <nav className="hidden sm:flex items-center text-sm text-gray-500">
+                  <Home className="w-4 h-4 mr-2" />
+                  <span>Support Home</span>
+                  <ChevronRight className="w-4 h-4 mx-1" />
+                  <span>{activeArticle.category}</span>
+                  <ChevronRight className="w-4 h-4 mx-1" />
+                  <span className="font-semibold text-amart-blue truncate max-w-xs">{activeArticle.title}</span>
+                </nav>
+              </div>
+              
+              <div className="flex items-center gap-4 text-sm font-medium text-gray-600">
+                 <span className="hidden sm:inline-block px-2 py-1 bg-red-100 text-amart-red rounded text-xs">V.2026 Internal</span>
+              </div>
+            </header>
+
+            <div className="flex-1 overflow-y-auto p-4 sm:p-8 lg:p-12 scroll-smooth">
+              <article className="max-w-4xl mx-auto bg-white p-6 sm:p-10 rounded-xl shadow-sm border border-gray-100">
+                <header className="mb-8 border-b border-gray-100 pb-6">
+                  <span className="text-xs font-bold tracking-widest text-amart-red uppercase mb-2 block">{activeArticle.category}</span>
+                  <h1 className="text-3xl sm:text-4xl font-extrabold text-amart-blue tracking-tight leading-tight">
+                    {activeArticle.title}
+                  </h1>
+                </header>
+                
+                <div className="prose prose-blue max-w-none text-gray-800 leading-relaxed">
+                  {activeArticle.content}
+                </div>
+
+                <FeedbackLoop />
+              </article>
+              
+              <footer className="max-w-4xl mx-auto mt-12 text-center text-sm text-gray-400 pb-8">
+                <p>© 2026 Amart Furniture Internal Knowledge Base. Confidential.</p>
+              </footer>
+            </div>
+          </main>
         </div>
-      </main>
-    </div>
-  );
-}
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
